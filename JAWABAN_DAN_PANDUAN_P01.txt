@@ -1,0 +1,25 @@
+===================================================================
+PANDUAN PENGGUNAAN & JAWABAN TUGAS INDIVIDU PERTEMUAN 1
+Proyek: Helpdesk TI Kampus (Laravel 13)
+===================================================================
+
+1. CARA MEMASANG FILE KE PROYEK LARAVEL:
+   - Ekstrak isi file ZIP ini.
+   - Salin folder 'app', 'routes', dan 'resources' hasil ekstrak.
+   - Tempel (Paste) dan timpa (Replace) ke dalam folder root proyek
+     Laravel kamu: C:\Users\lenovo\source\helpdesk-usm
+
+2. DAFTAR URL UNTUK DIUJI DI BROWSER (setelah php artisan serve):
+   - http://127.0.0.1:8000/tickets        (Halaman utama daftar tiket)
+   - http://127.0.0.1:8000/profil-pelapor (Halaman tugas individu)
+
+3. JAWABAN ALUR REQUEST (5-7 KALIMAT - UNTUK LAPORAN TUGAS):
+   Pengguna mengakses URL http://127.0.0.1:8000/profil-pelapor melalui browser yang mengirimkan HTTP GET request ke aplikasi Laravel. Request tersebut pertama kali diterima oleh file routes/web.php yang mencocokkan jalur URL /profil-pelapor dengan rute terdaftar. Rute kemudian meneruskan eksekusi ke method profil() di dalam class TicketController pada folder app/Http/Controllers. Di dalam method profil(), controller menyiapkan data dinamis berupa array profil pelapor (nama fiktif, program studi, dan tiga jenis masalah TI). Controller lalu memanggil helper view('tickets.profil', compact('pelapor')) untuk mengirimkan data tersebut ke lapisan tampilan. File resources/views/tickets/profil.blade.php merender data menggunakan sintaks Blade menjadi dokumen HTML utuh. Terakhir, server Laravel mengirimkan respons HTML tersebut kembali ke browser pengguna untuk ditampilkan di layar.
+
+4. JAWABAN EXIT TICKET (BEDAKAN ROUTE DAN CONTROLLER DALAM SATU CONTOH):
+   Route bertugas sebagai pintu gerbang pemetaan alamat URL dan metode HTTP menuju logika tujuan, sedangkan Controller bertugas mengolah logika aplikasi serta menyiapkan data sebelum dikirimkan ke tampilan (View). Sebagai contoh, pada fitur profil pelapor, baris Route::get('/profil-pelapor', [TicketController::class, 'profil']) di routes/web.php hanya mengenali URL yang diminta pengguna dan mengarahkannya ke TicketController, sementara method profil() di dalam TicketController yang bertugas menyusun array data nama, program studi, dan daftar masalah TI untuk diteruskan ke file Blade.
+
+5. PERINTAH GIT COMMIT (SESUAI MODUL PERTEMUAN 1):
+   git init
+   git add .
+   git commit -m "p01-tugas: baseline MVC, daftar dummy, dan halaman profil pelapor"
