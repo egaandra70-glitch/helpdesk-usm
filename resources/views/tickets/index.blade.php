@@ -1,16 +1,92 @@
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <title>Helpdesk TI Kampus</title>
-</head>
-<body>
-    <h1>Daftar tiket</h1>
-    <ul>
-        @foreach ($tickets as $ticket)
-            <li>{{ $ticket['id'] }} - {{ $ticket['title'] }}</li>
-        @endforeach
-    </ul>
-    <p><a href="{{ route('tickets.profil') }}">Lihat Profil Pelapor</a></p>
-</body>
-</html>
+@extends('layouts.app')
+
+@section('title', 'Daftar Tiket - Helpdesk TI Kampus')
+
+@section('content')
+<div class="card">
+    <h1 style="margin-top: 0;">Daftar Tiket Laporan Gangguan</h1>
+
+    <form method="GET" action="{{ route('tickets.index') }}" class="filter-bar">
+        <input
+            type="text"
+            name="search"
+            value="{{ request('search') }}"
+            placeholder="Cari judul / deskripsi..."
+        >
+
+        <select name="category_id">
+            <option value="">-- Semua Kategori --</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" @selected(request('category_id') == $category->id)>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+
+        <select name="status">
+            <option value="">-- Semua Status --</option>
+            <option value="open" @selected(request('status') === 'open')>Open</option>
+            <option value="in_progress" @selected(request('status') === 'in_progress')>In Progress</option>
+            <option value="closed" @selected(request('status') === 'closed')>Closed</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Filter</button>
+
+        @if (request()->hasAny(['search', 'category_id', 'status']))
+            <a href="{{ route('tickets.index') }}" class="btn">Reset</a>
+        @endif
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Judul Tiket</th>
+                <th>Kategori</th>
+                <th>Pelapor</th>
+                <th>Prioritas</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($tickets as $ticket)
+                <tr>
+                    <td>#{{ $ticket->id }}</td>
+                    <td><strong>{{ $ticket->title }}</strong></td>
+                    <td>{{ $ticket->category->name }}</td>
+                    <td>{{ $ticket->user->name }}</td>
+                    <td>
+                        <span class="badge badge-{{ $ticket->priority }}">
+                            {{ $ticket->priority }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-open">
+                            {{ $ticket->status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ route('tickets.show', $ticket) }}" class="btn">Detail</a>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" style="text-align: center; color: #64748b; padding: 1.5rem;">
+                        Tidak ada tiket yang sesuai dengan kriteria pencarian.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <div class="pagination-wrap">
+        <div style="font-size: 0.9rem; color: #475569;">
+            Menampilkan {{ $tickets->firstItem() ?? 0 }} - {{ $tickets->lastItem() ?? 0 }} dari {{ $tickets->total() }} tiket
+        </div>
+        <div>
+            {{ $tickets->links() }}
+        </div>
+    </div>
+</div>
+@endsection

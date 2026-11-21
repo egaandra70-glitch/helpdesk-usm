@@ -3,10 +3,16 @@
 use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect('/tickets'));
+Route::get('/', fn () => redirect()->route('tickets.index'));
 
+// Daftar seluruh tiket (dengan dukungan pencarian, filter kategori, & pagination)
 Route::get('/tickets', [TicketController::class, 'index'])
     ->name('tickets.index');
 
+// Detail satu tiket berdasarkan ID (Route Model Binding)
+Route::get('/tickets/{ticket}', [TicketController::class, 'show'])
+    ->name('tickets.show');
+
+// Halaman profil pelapor dari Pertemuan 1 (tetap dipertahankan)
 Route::get('/profil-pelapor', [TicketController::class, 'profil'])
     ->name('tickets.profil');
