@@ -4,7 +4,10 @@
 
 @section('content')
 <div class="card">
-    <h1 style="margin-top: 0;">Daftar Tiket Laporan Gangguan</h1>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+        <h1 style="margin: 0;">Daftar Tiket Laporan Gangguan</h1>
+        <a href="{{ route('tickets.create') }}" class="btn btn-primary">+ Buat Tiket Baru</a>
+    </div>
 
     <form method="GET" action="{{ route('tickets.index') }}" class="filter-bar">
         <input

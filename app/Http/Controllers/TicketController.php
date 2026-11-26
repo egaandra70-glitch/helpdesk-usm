@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTicketRequest;
 use App\Models\Category;
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
@@ -15,17 +17,14 @@ class TicketController extends Controller
         $query = Ticket::with(['user', 'category'])
             ->latest();
 
-        // Filter berdasarkan kategori (jika dipilih)
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
         }
 
-        // Filter berdasarkan status (jika dipilih)
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Pencarian berdasarkan judul atau deskripsi
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -34,10 +33,29 @@ class TicketController extends Controller
             });
         }
 
-        // Pagination 8 tiket per halaman + mempertahankan query string filter
         $tickets = $query->paginate(8)->withQueryString();
 
         return view('tickets.index', compact('tickets', 'categories'));
+    }
+
+    public function create()
+    {
+        $categories = Category::orderBy('name')->get();
+        $users = User::orderBy('name')->get();
+
+        return view('tickets.create', compact('categories', 'users'));
+    }
+
+    public function store(StoreTicketRequest $request)
+    {
+        $validated = $request->validated();
+        $validated['status'] = 'open';
+
+        $ticket = Ticket::create($validated);
+
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with('success', 'Tiket #' . $ticket->id . ' berhasil dibuat dan tersimpan ke sistem!');
     }
 
     public function show(Ticket $ticket)

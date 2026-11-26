@@ -47,6 +47,23 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
             margin-bottom: 1.25rem;
         }
+        .alert-success {
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 0.85rem 1.1rem;
+            border-radius: 6px;
+            margin-bottom: 1.25rem;
+            font-weight: 500;
+        }
+        .alert-danger {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 0.85rem 1.1rem;
+            border-radius: 6px;
+            margin-bottom: 1.25rem;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -106,6 +123,33 @@
             border-radius: 6px;
             font-size: 0.9rem;
         }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: #334155;
+        }
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        .form-control.is-invalid {
+            border-color: #dc2626;
+            background-color: #fef2f2;
+        }
+        .error-text {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
         .pagination-wrap {
             margin-top: 1.25rem;
             display: flex;
@@ -132,11 +176,18 @@
         <a href="{{ route('tickets.index') }}" class="brand">Helpdesk TI Kampus — FTIK USM</a>
         <nav>
             <a href="{{ route('tickets.index') }}">Daftar Tiket</a>
+            <a href="{{ route('tickets.create') }}">+ Buat Tiket</a>
             <a href="{{ route('tickets.profil') }}">Profil Pelapor</a>
         </nav>
     </header>
 
     <main>
+        @if (session('success'))
+            <div class="alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
         @yield('content')
     </main>
 
