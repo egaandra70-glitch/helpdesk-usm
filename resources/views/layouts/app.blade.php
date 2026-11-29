@@ -36,7 +36,7 @@
             margin-left: 0 !important;
         }
         main {
-            max-width: 960px;
+            max-width: 1020px;
             margin: 2rem auto;
             padding: 0 1.25rem;
         }
@@ -71,7 +71,7 @@
         }
         th, td {
             text-align: left;
-            padding: 0.75rem 0.85rem;
+            padding: 0.75rem 0.75rem;
             border-bottom: 1px solid #e2e8f0;
         }
         th {
@@ -86,7 +86,7 @@
             display: inline-block;
             padding: 0.2rem 0.55rem;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
         }
@@ -94,23 +94,45 @@
         .badge-medium { background: #fef3c7; color: #92400e; }
         .badge-low { background: #dcfce7; color: #166534; }
         .badge-open { background: #dbeafe; color: #1e40af; }
+        .badge-in_progress { background: #fef3c7; color: #b45309; }
+        .badge-closed { background: #e2e8f0; color: #334155; }
         .btn {
             display: inline-block;
-            padding: 0.45rem 0.9rem;
+            padding: 0.4rem 0.8rem;
             border-radius: 6px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             text-decoration: none;
             border: 1px solid #cbd5e1;
             background: #ffffff;
             color: #1e293b;
             cursor: pointer;
+            font-family: inherit;
         }
+        .btn:hover { background: #f1f5f9; }
         .btn-primary {
             background: #1b365d;
             color: #ffffff;
             border-color: #1b365d;
         }
         .btn-primary:hover { background: #142847; }
+        .btn-warning {
+            background: #f59e0b;
+            color: #ffffff;
+            border-color: #d97706;
+        }
+        .btn-warning:hover { background: #d97706; }
+        .btn-danger {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #b91c1c;
+        }
+        .btn-danger:hover { background: #b91c1c; }
+        .action-group {
+            display: flex;
+            gap: 0.35rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
         .filter-bar {
             display: flex;
             flex-wrap: wrap;

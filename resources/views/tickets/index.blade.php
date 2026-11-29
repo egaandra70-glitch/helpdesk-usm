@@ -65,12 +65,21 @@
                         </span>
                     </td>
                     <td>
-                        <span class="badge badge-open">
-                            {{ $ticket->status }}
+                        <span class="badge badge-{{ $ticket->status }}">
+                            {{ str_replace('_', ' ', $ticket->status) }}
                         </span>
                     </td>
                     <td>
-                        <a href="{{ route('tickets.show', $ticket) }}" class="btn">Detail</a>
+                        <div class="action-group">
+                            <a href="{{ route('tickets.show', $ticket) }}" class="btn">Detail</a>
+                            <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-warning">Edit</a>
+                            <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" style="margin: 0;"
+                                  onsubmit="return confirm('Yakin ingin menghapus tiket #{{ $ticket->id }} ({{ addslashes($ticket->title) }})?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger">Hapus</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @empty

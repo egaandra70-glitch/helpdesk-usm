@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTicketRequest;
+use App\Http\Requests\UpdateTicketRequest;
 use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\User;
@@ -63,6 +64,34 @@ class TicketController extends Controller
         $ticket->load(['user', 'category']);
 
         return view('tickets.show', compact('ticket'));
+    }
+
+    public function edit(Ticket $ticket)
+    {
+        $categories = Category::orderBy('name')->get();
+        $users = User::orderBy('name')->get();
+
+        return view('tickets.edit', compact('ticket', 'categories', 'users'));
+    }
+
+    public function update(UpdateTicketRequest $request, Ticket $ticket)
+    {
+        $ticket->update($request->validated());
+
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with('success', 'Tiket #' . $ticket->id . ' berhasil diperbarui!');
+    }
+
+    public function destroy(Ticket $ticket)
+    {
+        $ticketId = $ticket->id;
+        $ticketTitle = $ticket->title;
+        $ticket->delete();
+
+        return redirect()
+            ->route('tickets.index')
+            ->with('success', "Tiket #{$ticketId} ("{$ticketTitle}") berhasil dihapus dari sistem.");
     }
 
     public function profil()
