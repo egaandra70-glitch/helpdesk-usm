@@ -8,13 +8,12 @@ class StoreTicketRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     public function rules(): array
     {
         return [
-            'user_id'     => ['required', 'exists:users,id'],
             'category_id' => ['required', 'exists:categories,id'],
             'title'       => ['required', 'string', 'min:5', 'max:120'],
             'description' => ['required', 'string', 'min:10'],
@@ -25,8 +24,6 @@ class StoreTicketRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.required'     => 'Pelapor wajib dipilih.',
-            'user_id.exists'       => 'Pelapor yang dipilih tidak valid.',
             'category_id.required' => 'Kategori gangguan wajib dipilih.',
             'category_id.exists'   => 'Kategori yang dipilih tidak valid.',
             'title.required'       => 'Judul tiket wajib diisi.',

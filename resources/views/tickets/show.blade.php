@@ -7,13 +7,17 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
         <h1 style="margin: 0;">Detail Tiket #{{ $ticket->id }}</h1>
         <div class="action-group">
-            <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-warning">Edit Tiket</a>
-            <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" style="margin: 0;"
-                  onsubmit="return confirm('Yakin ingin menghapus tiket #{{ $ticket->id }} ini?')">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-danger">Hapus Tiket</button>
-            </form>
+            @can('update', $ticket)
+                <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-warning">Edit Tiket</a>
+            @endcan
+            @can('delete', $ticket)
+                <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" style="margin: 0;"
+                      onsubmit="return confirm('Yakin ingin menghapus tiket #{{ $ticket->id }} ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger">Hapus Tiket</button>
+                </form>
+            @endcan
             <a href="{{ route('tickets.index') }}" class="btn">&larr; Kembali ke Daftar</a>
         </div>
     </div>

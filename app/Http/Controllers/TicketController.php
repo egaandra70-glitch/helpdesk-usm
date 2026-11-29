@@ -6,8 +6,9 @@ use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketRequest;
 use App\Models\Category;
 use App\Models\Ticket;
-use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class TicketController extends Controller
 {
@@ -42,21 +43,21 @@ class TicketController extends Controller
     public function create()
     {
         $categories = Category::orderBy('name')->get();
-        $users = User::orderBy('name')->get();
 
-        return view('tickets.create', compact('categories', 'users'));
+        return view('tickets.create', compact('categories'));
     }
 
     public function store(StoreTicketRequest $request)
     {
         $validated = $request->validated();
+        $validated['user_id'] = Auth::id();
         $validated['status'] = 'open';
 
         $ticket = Ticket::create($validated);
 
         return redirect()
             ->route('tickets.show', $ticket)
-            ->with('success', 'Tiket #' . $ticket->id . ' berhasil dibuat dan tersimpan ke sistem!');
+            ->with('success', 'Tiket #' . $ticket->id . ' berhasil dibuat atas nama ' . Auth::user()->name . '!');
     }
 
     public function show(Ticket $ticket)
@@ -68,14 +69,17 @@ class TicketController extends Controller
 
     public function edit(Ticket $ticket)
     {
-        $categories = Category::orderBy('name')->get();
-        $users = User::orderBy('name')->get();
+        Gate::authorize('update', $ticket);
 
-        return view('tickets.edit', compact('ticket', 'categories', 'users'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('tickets.edit', compact('ticket', 'categories'));
     }
 
     public function update(UpdateTicketRequest $request, Ticket $ticket)
     {
+        Gate::authorize('update', $ticket);
+
         $ticket->update($request->validated());
 
         return redirect()
@@ -85,20 +89,23 @@ class TicketController extends Controller
 
     public function destroy(Ticket $ticket)
     {
+        Gate::authorize('delete', $ticket);
+
         $ticketId = $ticket->id;
         $ticketTitle = $ticket->title;
         $ticket->delete();
 
         return redirect()
             ->route('tickets.index')
-            ->with('success', "Tiket #{$ticketId} ("{$ticketTitle}") berhasil dihapus dari sistem.");
+            ->with('success', 'Tiket #' . $ticketId . ' ("' . $ticketTitle . '") berhasil dihapus dari sistem.');
     }
 
     public function profil()
     {
+        $user = Auth::user();
         $pelapor = [
-            'nama' => 'Alya Rahmadhani',
-            'prodi' => 'S1 Teknik Informatika',
+            'nama' => $user ? $user->name : 'Alya Rahmadhani (Tamu)',
+            'prodi' => 'S1 Teknik Informatika — FTIK USM',
             'masalah_ti' => [
                 'Koneksi Wi-Fi laboratorium terputus atau lambat',
                 'Proyektor ruang kelas redup atau tidak terdeteksi',

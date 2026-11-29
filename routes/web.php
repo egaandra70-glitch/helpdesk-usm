@@ -1,38 +1,35 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('tickets.index'));
 
-// Daftar seluruh tiket (pencarian, filter kategori & status, pagination)
-Route::get('/tickets', [TicketController::class, 'index'])
-    ->name('tickets.index');
+// Rute Autentikasi (Pertemuan 6 - Guest Only)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+});
 
-// Form pembuatan tiket baru (Pertemuan 4 - Create)
-Route::get('/tickets/create', [TicketController::class, 'create'])
-    ->name('tickets.create');
+// Logout (Pertemuan 6 - Auth Only)
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
-// Simpan tiket baru ke database (Pertemuan 4 - Store)
-Route::post('/tickets', [TicketController::class, 'store'])
-    ->name('tickets.store');
+// Halaman daftar & detail tiket dapat dilihat publik
+Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
 
-// Detail satu tiket berdasarkan ID (Pertemuan 3 - Show)
-Route::get('/tickets/{ticket}', [TicketController::class, 'show'])
-    ->name('tickets.show');
+// Rute pengelolaan tiket wajib login (Middleware auth + Policy authorization)
+Route::middleware('auth')->group(function () {
+    Route::get('/tickets/create', [TicketController::class, 'create'])->name('tickets.create');
+    Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
+    Route::get('/tickets/{ticket}/edit', [TicketController::class, 'edit'])->name('tickets.edit');
+    Route::put('/tickets/{ticket}', [TicketController::class, 'update'])->name('tickets.update');
+    Route::delete('/tickets/{ticket}', [TicketController::class, 'destroy'])->name('tickets.destroy');
+});
 
-// Form edit tiket (Pertemuan 5 - Edit)
-Route::get('/tickets/{ticket}/edit', [TicketController::class, 'edit'])
-    ->name('tickets.edit');
-
-// Perbarui data tiket di database (Pertemuan 5 - Update)
-Route::put('/tickets/{ticket}', [TicketController::class, 'update'])
-    ->name('tickets.update');
-
-// Hapus tiket dari database (Pertemuan 5 - Destroy)
-Route::delete('/tickets/{ticket}', [TicketController::class, 'destroy'])
-    ->name('tickets.destroy');
-
-// Halaman profil pelapor dari Pertemuan 1 (tetap dipertahankan)
-Route::get('/profil-pelapor', [TicketController::class, 'profil'])
-    ->name('tickets.profil');
+Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+Route::get('/profil-pelapor', [TicketController::class, 'profil'])->name('tickets.profil');

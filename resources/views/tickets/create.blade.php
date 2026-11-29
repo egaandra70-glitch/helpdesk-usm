@@ -11,6 +11,10 @@
 
     <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 1rem 0;">
 
+    <p style="background: #f8fafc; padding: 0.65rem 0.9rem; border-radius: 6px; border-left: 4px solid #1b365d;">
+        <strong>Pelapor Aktif:</strong> {{ Auth::user()->name }} ({{ Auth::user()->email }})
+    </p>
+
     @if ($errors->any())
         <div class="alert-danger">
             <strong>Periksa kembali isian formulir Anda:</strong>
@@ -24,21 +28,6 @@
 
     <form method="POST" action="{{ route('tickets.store') }}">
         @csrf
-
-        <div class="form-group">
-            <label for="user_id">Pelapor</label>
-            <select name="user_id" id="user_id" class="form-control @error('user_id') is-invalid @enderror">
-                <option value="">-- Pilih Pelapor --</option>
-                @foreach ($users as $user)
-                    <option value="{{ $user->id }}" @selected(old('user_id') == $user->id)>
-                        {{ $user->name }} ({{ $user->email }})
-                    </option>
-                @endforeach
-            </select>
-            @error('user_id')
-                <div class="error-text">{{ $message }}</div>
-            @enderror
-        </div>
 
         <div class="form-group">
             <label for="category_id">Kategori Gangguan</label>

@@ -20,12 +20,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
         }
         header a {
             color: #ffffff;
             text-decoration: none;
             font-weight: 600;
-            margin-left: 1.25rem;
+            margin-left: 1.1rem;
         }
         header a:hover {
             text-decoration: underline;
@@ -35,6 +37,31 @@
             font-weight: 700;
             margin-left: 0 !important;
         }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+        .user-pill {
+            background: rgba(255,255,255,0.16);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            margin-left: 1rem;
+        }
+        .btn-logout {
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            padding: 0.32rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+        .btn-logout:hover { background: #dc2626; }
         main {
             max-width: 1020px;
             margin: 2rem auto;
@@ -196,10 +223,20 @@
 <body>
     <header>
         <a href="{{ route('tickets.index') }}" class="brand">Helpdesk TI Kampus — FTIK USM</a>
-        <nav>
+        <nav class="nav-right">
             <a href="{{ route('tickets.index') }}">Daftar Tiket</a>
-            <a href="{{ route('tickets.create') }}">+ Buat Tiket</a>
-            <a href="{{ route('tickets.profil') }}">Profil Pelapor</a>
+            @auth
+                <a href="{{ route('tickets.create') }}">+ Buat Tiket</a>
+                <a href="{{ route('tickets.profil') }}">Profil</a>
+                <span class="user-pill">{{ Auth::user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}" style="margin: 0; display: inline;">
+                    @csrf
+                    <button type="submit" class="btn-logout">Logout</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Login</a>
+                <a href="{{ route('register') }}">Register</a>
+            @endauth
         </nav>
     </header>
 

@@ -6,7 +6,11 @@
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
         <h1 style="margin: 0;">Daftar Tiket Laporan Gangguan</h1>
-        <a href="{{ route('tickets.create') }}" class="btn btn-primary">+ Buat Tiket Baru</a>
+        @auth
+            <a href="{{ route('tickets.create') }}" class="btn btn-primary">+ Buat Tiket Baru</a>
+        @else
+            <a href="{{ route('login') }}" class="btn btn-primary">Login untuk Buat Tiket</a>
+        @endauth
     </div>
 
     <form method="GET" action="{{ route('tickets.index') }}" class="filter-bar">
@@ -72,13 +76,17 @@
                     <td>
                         <div class="action-group">
                             <a href="{{ route('tickets.show', $ticket) }}" class="btn">Detail</a>
-                            <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-warning">Edit</a>
-                            <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" style="margin: 0;"
-                                  onsubmit="return confirm('Yakin ingin menghapus tiket #{{ $ticket->id }} ({{ addslashes($ticket->title) }})?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger">Hapus</button>
-                            </form>
+                            @can('update', $ticket)
+                                <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-warning">Edit</a>
+                            @endcan
+                            @can('delete', $ticket)
+                                <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" style="margin: 0;"
+                                      onsubmit="return confirm('Yakin ingin menghapus tiket #{{ $ticket->id }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger">Hapus</button>
+                                </form>
+                            @endcan
                         </div>
                     </td>
                 </tr>
