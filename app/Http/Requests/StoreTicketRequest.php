@@ -18,6 +18,7 @@ class StoreTicketRequest extends FormRequest
             'title'       => ['required', 'string', 'min:5', 'max:120'],
             'description' => ['required', 'string', 'min:10'],
             'priority'    => ['required', 'in:low,medium,high'],
+            'attachment'  => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -33,6 +34,9 @@ class StoreTicketRequest extends FormRequest
             'description.min'      => 'Deskripsi masalah minimal terdiri dari 10 karakter.',
             'priority.required'    => 'Tingkat prioritas wajib dipilih.',
             'priority.in'          => 'Prioritas harus bernilai low, medium, atau high.',
+            'attachment.image'     => 'Lampiran harus berupa file gambar.',
+            'attachment.mimes'     => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'attachment.max'       => 'Ukuran gambar maksimal 2 MB.',
         ];
     }
 }

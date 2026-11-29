@@ -60,7 +60,15 @@
             @forelse ($tickets as $ticket)
                 <tr>
                     <td>#{{ $ticket->id }}</td>
-                    <td><strong>{{ $ticket->title }}</strong></td>
+                    <td>
+                        <strong>{{ $ticket->title }}</strong>
+                        @if ($ticket->attachment_path)
+                            <span style="font-size: 0.75rem; background: #e0f2fe; color: #0369a1; padding: 0.1rem 0.45rem; border-radius: 4px; margin-left: 0.3rem;">Foto</span>
+                        @endif
+                        @if ($ticket->comments_count > 0)
+                            <span style="font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 0.1rem 0.45rem; border-radius: 4px; margin-left: 0.25rem;">{{ $ticket->comments_count }} komentar</span>
+                        @endif
+                    </td>
                     <td>{{ $ticket->category->name }}</td>
                     <td>{{ $ticket->user->name }}</td>
                     <td>

@@ -19,6 +19,7 @@ class UpdateTicketRequest extends FormRequest
             'description' => ['required', 'string', 'min:10'],
             'priority'    => ['required', 'in:low,medium,high'],
             'status'      => ['required', 'in:open,in_progress,closed'],
+            'attachment'  => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -33,6 +34,9 @@ class UpdateTicketRequest extends FormRequest
             'priority.in'          => 'Prioritas harus bernilai low, medium, atau high.',
             'status.required'      => 'Status tiket wajib dipilih.',
             'status.in'            => 'Status tiket harus bernilai open, in_progress, atau closed.',
+            'attachment.image'     => 'Lampiran harus berupa file gambar.',
+            'attachment.mimes'     => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'attachment.max'       => 'Ukuran gambar maksimal 2 MB.',
         ];
     }
 }

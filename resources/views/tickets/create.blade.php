@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('tickets.store') }}">
+    <form method="POST" action="{{ route('tickets.store') }}" enctype="multipart/form-data">
         @csrf
 
         <div class="form-group">
@@ -81,6 +81,20 @@
                 class="form-control @error('description') is-invalid @enderror"
             >{{ old('description') }}</textarea>
             @error('description')
+                <div class="error-text">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-group">
+            <label for="attachment">Lampiran Foto Bukti Gangguan (Opsional — JPG/PNG/WEBP, maks. 2 MB)</label>
+            <input
+                type="file"
+                name="attachment"
+                id="attachment"
+                accept="image/*"
+                class="form-control @error('attachment') is-invalid @enderror"
+            >
+            @error('attachment')
                 <div class="error-text">{{ $message }}</div>
             @enderror
         </div>

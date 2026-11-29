@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('tickets.update', $ticket) }}">
+    <form method="POST" action="{{ route('tickets.update', $ticket) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -91,6 +91,25 @@
                 class="form-control @error('description') is-invalid @enderror"
             >{{ old('description', $ticket->description) }}</textarea>
             @error('description')
+                <div class="error-text">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-group">
+            <label for="attachment">Ganti Lampiran Foto Bukti (Opsional — JPG/PNG/WEBP, maks. 2 MB)</label>
+            @if ($ticket->attachment_path)
+                <div style="margin-bottom: 0.5rem;">
+                    <img src="{{ asset('storage/' . $ticket->attachment_path) }}" alt="Lampiran saat ini" style="max-height: 140px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                </div>
+            @endif
+            <input
+                type="file"
+                name="attachment"
+                id="attachment"
+                accept="image/*"
+                class="form-control @error('attachment') is-invalid @enderror"
+            >
+            @error('attachment')
                 <div class="error-text">{{ $message }}</div>
             @enderror
         </div>

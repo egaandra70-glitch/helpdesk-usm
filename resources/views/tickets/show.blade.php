@@ -42,5 +42,70 @@
         <strong>Deskripsi Masalah:</strong>
         <p style="margin-bottom: 0;">{{ $ticket->description }}</p>
     </div>
+
+    @if ($ticket->attachment_path)
+        <div style="margin-top: 1.25rem;">
+            <strong>Lampiran Foto Bukti Gangguan:</strong>
+            <div style="margin-top: 0.5rem;">
+                <a href="{{ asset('storage/' . $ticket->attachment_path) }}" target="_blank">
+                    <img src="{{ asset('storage/' . $ticket->attachment_path) }}" alt="Lampiran Tiket #{{ $ticket->id }}" style="max-width: 100%; max-height: 360px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                </a>
+            </div>
+        </div>
+    @endif
+</div>
+
+<div class="card">
+    <h2 style="margin-top: 0; color: #1b365d;">Diskusi & Tindak Lanjut Tiket ({{ $ticket->comments->count() }})</h2>
+
+    @auth
+        <form method="POST" action="{{ route('tickets.comments.store', $ticket) }}" style="margin-bottom: 1.5rem;">
+            @csrf
+            <div class="form-group" style="margin-bottom: 0.6rem;">
+                <label for="body">Tambahkan Komentar / Pembaruan Penanganan</label>
+                <textarea
+                    name="body"
+                    id="body"
+                    rows="3"
+                    placeholder="Tulis keterangan tambahan atau catatan tindak lanjut teknisi..."
+                    class="form-control @error('body') is-invalid @enderror"
+                >{{ old('body') }}</textarea>
+                @error('body')
+                    <div class="error-text">{{ $message }}</div>
+                @enderror
+            </div>
+            <button type="submit" class="btn btn-primary">Kirim Komentar</button>
+        </form>
+    @else
+        <p style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 6px; color: #475569;">
+            Silakan <a href="{{ route('login') }}" style="color: #1b365d; font-weight: 600;">Login</a> untuk menambahkan komentar tindak lanjut pada tiket ini.
+        </p>
+    @endauth
+
+    @forelse ($ticket->comments as $comment)
+        <div style="border-top: 1px solid #e2e8f0; padding: 0.9rem 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+            <div>
+                <div style="font-weight: 600; color: #1e293b;">
+                    {{ $comment->user->name }}
+                    <span style="font-weight: 400; font-size: 0.82rem; color: #64748b; margin-left: 0.4rem;">
+                        {{ $comment->created_at->diffForHumans() }} ({{ $comment->created_at->format('d M Y, H:i') }})
+                    </span>
+                </div>
+                <p style="margin: 0.35rem 0 0 0; color: #334155;">{{ $comment->body }}</p>
+            </div>
+            @auth
+                @if (Auth::id() === $comment->user_id || str_contains(strtolower(Auth::user()->email), 'admin'))
+                    <form method="POST" action="{{ route('tickets.comments.destroy', [$ticket, $comment]) }}" style="margin: 0;"
+                          onsubmit="return confirm('Hapus komentar ini?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.55rem; font-size: 0.78rem;">Hapus</button>
+                    </form>
+                @endif
+            @endauth
+        </div>
+    @empty
+        <p style="color: #64748b; margin-bottom: 0;">Belum ada komentar tindak lanjut pada tiket ini.</p>
+    @endforelse
 </div>
 @endsection

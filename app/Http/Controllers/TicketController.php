@@ -9,6 +9,7 @@ use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class TicketController extends Controller
 {
@@ -17,6 +18,7 @@ class TicketController extends Controller
         $categories = Category::orderBy('name')->get();
 
         $query = Ticket::with(['user', 'category'])
+            ->withCount('comments')
             ->latest();
 
         if ($request->filled('category_id')) {
@@ -53,6 +55,10 @@ class TicketController extends Controller
         $validated['user_id'] = Auth::id();
         $validated['status'] = 'open';
 
+        if ($request->hasFile('attachment')) {
+            $validated['attachment_path'] = $request->file('attachment')->store('attachments', 'public');
+        }
+
         $ticket = Ticket::create($validated);
 
         return redirect()
@@ -62,7 +68,7 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket)
     {
-        $ticket->load(['user', 'category']);
+        $ticket->load(['user', 'category', 'comments.user']);
 
         return view('tickets.show', compact('ticket'));
     }
@@ -80,7 +86,16 @@ class TicketController extends Controller
     {
         Gate::authorize('update', $ticket);
 
-        $ticket->update($request->validated());
+        $validated = $request->validated();
+
+        if ($request->hasFile('attachment')) {
+            if ($ticket->attachment_path) {
+                Storage::disk('public')->delete($ticket->attachment_path);
+            }
+            $validated['attachment_path'] = $request->file('attachment')->store('attachments', 'public');
+        }
+
+        $ticket->update($validated);
 
         return redirect()
             ->route('tickets.show', $ticket)
@@ -90,6 +105,10 @@ class TicketController extends Controller
     public function destroy(Ticket $ticket)
     {
         Gate::authorize('delete', $ticket);
+
+        if ($ticket->attachment_path) {
+            Storage::disk('public')->delete($ticket->attachment_path);
+        }
 
         $ticketId = $ticket->id;
         $ticketTitle = $ticket->title;
